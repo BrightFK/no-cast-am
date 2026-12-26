@@ -1,0 +1,728 @@
+﻿import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+const Color bg = Color(0xFF09090F);
+const Color panel = Color(0xFF13131E);
+const Color purple = Color(0xFF9471FF);
+const Color muted = Color(0xFF9291A5);
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'NoCastAm',
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: bg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: purple,
+          brightness: Brightness.dark,
+        ),
+        fontFamily: 'Arial',
+        useMaterial3: true,
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned(
+            top: -180,
+            right: -100,
+            child: Container(
+              width: 500,
+              height: 500,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: purple.withValues(alpha: 0.09),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final mobile = constraints.maxWidth < 750;
+
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _navbar(context, mobile),
+                      const SizedBox(height: 65),
+                      _hero(context, mobile),
+                      const SizedBox(height: 95),
+                      _features(mobile),
+                      const SizedBox(height: 90),
+                      _bottomCTA(context),
+                      const SizedBox(height: 45),
+                      _footer(),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _navbar(BuildContext context, bool mobile) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: mobile ? 22 : 65,
+        vertical: 20,
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.bolt_rounded, color: purple, size: 30),
+          const SizedBox(width: 7),
+          const Text(
+            'NoCastAm',
+            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+          ),
+          const Spacer(),
+          if (!mobile) ...[
+            TextButton(
+              onPressed: () {},
+              child: const Text('Features'),
+            ),
+            const SizedBox(width: 20),
+            TextButton(
+              onPressed: () {},
+              child: const Text('How it works'),
+            ),
+            const SizedBox(width: 25),
+          ],
+          OutlinedButton(
+            onPressed: () => _openStudio(context),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: BorderSide(color: purple.withValues(alpha: 0.6)),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 14,
+              ),
+            ),
+            child: const Text('Get started'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero(BuildContext context, bool mobile) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: mobile ? 23 : 70),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 15,
+              vertical: 9,
+            ),
+            decoration: BoxDecoration(
+              color: purple.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: purple.withValues(alpha: 0.25)),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.auto_awesome, color: purple, size: 15),
+                SizedBox(width: 8),
+                Text(
+                  'A new way to make requests',
+                  style: TextStyle(color: Color(0xFFC9B9FF), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 30),
+          Text.rich(
+            TextSpan(
+              style: TextStyle(
+                fontSize: mobile ? 48 : 76,
+                fontWeight: FontWeight.w900,
+                height: 1.08,
+                letterSpacing: -3,
+                color: Colors.white,
+              ),
+              children: const [
+                TextSpan(text: "Don't just ask.\n"),
+                TextSpan(
+                  text: 'Make it an ',
+                  style: TextStyle(color: Colors.white),
+                ),
+                TextSpan(
+                  text: 'experience.',
+                  style: TextStyle(color: purple),
+                ),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 570),
+            child: const Text(
+              'Turn any request into something unforgettable. '
+              'Create beautiful, interactive experiences, customize '
+              'every detail and share them with anyone.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.8,
+                color: muted,
+              ),
+            ),
+          ),
+          const SizedBox(height: 35),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 13,
+            runSpacing: 13,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => _openStudio(context),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Create a request'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: purple,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 27,
+                    vertical: 19,
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Explore examples coming soon!'),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.play_circle_outline),
+                label: const Text('Explore examples'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Color(0xFF353544)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 23,
+                    vertical: 19,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 65),
+          _previewCard(mobile),
+        ],
+      ),
+    );
+  }
+
+  Widget _previewCard(bool mobile) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 650),
+      padding: EdgeInsets.all(mobile ? 20 : 32),
+      decoration: BoxDecoration(
+        color: panel,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFF29283A)),
+        boxShadow: [
+          BoxShadow(
+            color: purple.withValues(alpha: 0.08),
+            blurRadius: 60,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _dot(const Color(0xFFFF6B6B)),
+              const SizedBox(width: 6),
+              _dot(const Color(0xFFFFC857)),
+              const SizedBox(width: 6),
+              _dot(const Color(0xFF4DD69A)),
+              const Spacer(),
+              const Text(
+                'YOUR REQUEST PREVIEW',
+                style: TextStyle(
+                  color: muted,
+                  fontSize: 10,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 32),
+          const Icon(Icons.mail_rounded, size: 38, color: purple),
+          const SizedBox(height: 18),
+          const Text(
+            'Hey, I have a little request...',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Would you do me this favour?',
+            style: TextStyle(color: muted, fontSize: 14),
+          ),
+          const SizedBox(height: 25),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _choice('YES!', const Color(0xFF287D59)),
+              const SizedBox(width: 12),
+              _choice('NO 😭', const Color(0xFF793C50)),
+            ],
+          ),
+          const SizedBox(height: 25),
+          const Text(
+            'Just a little preview of what you can create.',
+            style: TextStyle(color: muted, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dot(Color color) {
+    return Container(
+      width: 9,
+      height: 9,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+
+  Widget _choice(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 27, vertical: 13),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _features(bool mobile) {
+    final items = [
+      (
+        Icons.palette_outlined,
+        'Your creativity, your rules',
+        'Customize colours, typography, backgrounds, images and layouts.'
+      ),
+      (
+        Icons.touch_app_outlined,
+        'Interactive experiences',
+        'Create buttons, reactions, dialogues and unique interactions.'
+      ),
+      (
+        Icons.link_rounded,
+        'One link. Endless possibilities.',
+        'Publish your creation and share it with anyone, anywhere.'
+      ),
+    ];
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: mobile ? 22 : 65),
+      child: Column(
+        children: [
+          const Text(
+            'NOT JUST ANOTHER TEMPLATE',
+            style: TextStyle(
+              color: purple,
+              fontSize: 11,
+              letterSpacing: 3,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Your request. Your imagination.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: mobile ? 26 : 35,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: 40),
+          Wrap(
+            spacing: 18,
+            runSpacing: 18,
+            alignment: WrapAlignment.center,
+            children: items.map((item) {
+              return Container(
+                width: mobile ? double.infinity : 290,
+                padding: const EdgeInsets.all(25),
+                decoration: BoxDecoration(
+                  color: panel,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFF29283A)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(item.$1, color: purple, size: 29),
+                    const SizedBox(height: 23),
+                    Text(
+                      item.$2,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 11),
+                    Text(
+                      item.$3,
+                      style: const TextStyle(
+                        color: muted,
+                        fontSize: 13,
+                        height: 1.7,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottomCTA(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 22),
+      padding: const EdgeInsets.all(35),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          colors: [
+            purple.withValues(alpha: 0.25),
+            const Color(0xFF211A37),
+          ],
+        ),
+        border: Border.all(color: purple.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Got something to ask?',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 29, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 13),
+          const Text(
+            'Make your next request unforgettable.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: muted),
+          ),
+          const SizedBox(height: 25),
+          ElevatedButton(
+            onPressed: () => _openStudio(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: purple,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 28,
+                vertical: 17,
+              ),
+            ),
+            child: const Text('Start creating →'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _footer() {
+    return const Padding(
+      padding: EdgeInsets.all(25),
+      child: Text(
+        '© 2026 NoCastAm. Made for the bold enough to ask.',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: muted, fontSize: 11),
+      ),
+    );
+  }
+
+  void _openStudio(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const StudioPage()),
+    );
+  }
+}
+
+class StudioPage extends StatefulWidget {
+  const StudioPage({super.key});
+
+  @override
+  State<StudioPage> createState() => _StudioPageState();
+}
+
+class _StudioPageState extends State<StudioPage> {
+  final nameController = TextEditingController();
+  final requestController = TextEditingController();
+  final messageController = TextEditingController();
+
+  String yesText = 'YES!';
+  String noText = 'NO 😭';
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    requestController.dispose();
+    messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: bg,
+        title: const Row(
+          children: [
+            Icon(Icons.bolt_rounded, color: purple),
+            SizedBox(width: 7),
+            Text(
+              'NoCastAm',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SizedBox(width: 12),
+            Text(
+              '/ Request Studio',
+              style: TextStyle(color: muted, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 850),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Create something unforgettable.',
+                  style: TextStyle(
+                    fontSize: 29,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 9),
+                const Text(
+                  'Start with the basics. You can customize the experience.',
+                  style: TextStyle(color: muted),
+                ),
+                const SizedBox(height: 32),
+                _field('Your name', nameController, 'Enter your name'),
+                const SizedBox(height: 20),
+                _field(
+                  'Your request',
+                  requestController,
+                  'What do you want to ask?',
+                  lines: 3,
+                ),
+                const SizedBox(height: 20),
+                _field(
+                  'Personal message',
+                  messageController,
+                  'Add a little explanation...',
+                  lines: 3,
+                ),
+                const SizedBox(height: 30),
+                const Text(
+                  'BUTTON LABELS',
+                  style: TextStyle(
+                    color: purple,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                _field('Positive response', null, 'YES!',
+                    onChanged: (v) => yesText = v,
+                    initialValue: yesText),
+                const SizedBox(height: 15),
+                _field('Decline response', null, 'NO',
+                    onChanged: (v) => noText = v,
+                    initialValue: noText),
+                const SizedBox(height: 30),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: panel,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFF353044)),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'LIVE PREVIEW',
+                        style: TextStyle(
+                          color: purple,
+                          fontSize: 10,
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        requestController.text.isEmpty
+                            ? 'Your request will appear here.'
+                            : requestController.text,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        messageController.text,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: muted),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _previewButton(yesText, Colors.green.shade700),
+                          const SizedBox(width: 12),
+                          _previewButton(noText, Colors.red.shade800),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 25),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Publishing will be enabled when we connect Supabase.',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.rocket_launch),
+                    label: const Text('Publish request'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: purple,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.all(19),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _field(
+    String label,
+    TextEditingController? controller,
+    String hint, {
+    int lines = 1,
+    ValueChanged<String>? onChanged,
+    String? initialValue,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 9),
+        TextFormField(
+          controller: controller,
+          initialValue: controller == null ? initialValue : null,
+          maxLines: lines,
+          onChanged: (value) {
+            onChanged?.call(value);
+            setState(() {});
+          },
+          decoration: InputDecoration(
+            hintText: hint,
+            filled: true,
+            fillColor: panel,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF353044)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF353044)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _previewButton(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 13),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Text(
+        label.isEmpty ? 'Button' : label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
