@@ -310,7 +310,7 @@ class _StudioPageState extends State<StudioPage> {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
-        onPressed: () {
+        onPressed: () async {
           if (requestController.text.trim().isEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Please enter your request first.')),
@@ -318,7 +318,8 @@ class _StudioPageState extends State<StudioPage> {
             return;
           }
 
-          final link = buildRequestLink(currentDraft);
+          final link = await buildShortRequestLink(currentDraft);
+          if (!mounted) return;
 
           showDialog<void>(
             context: context,
