@@ -377,6 +377,9 @@ class _RequestPlayerState extends State<RequestPlayer> {
         : isYes
         ? 'Decision locked. No take-backs.'
         : 'You chased it down. Respect.';
+    final onSurface = theme.surfaceColor.computeLuminance() > 0.5
+        ? const Color(0xFF17131F)
+        : Colors.white;
     final badgeText = isYes ? 'YES LOCKED IN' : 'NO FINALLY CAUGHT';
     final icon = isYes
         ? Icons.celebration_rounded
@@ -487,11 +490,7 @@ class _RequestPlayerState extends State<RequestPlayer> {
             child: Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: theme.textColor,
-                fontSize: 16,
-                height: 1.45,
-              ),
+              style: TextStyle(color: onSurface, fontSize: 16, height: 1.45),
             ),
           ),
           if (totalDodges > 0) ...[
