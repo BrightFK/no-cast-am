@@ -255,7 +255,7 @@ class _RequestPlayerState extends State<RequestPlayer> {
             child: Text(
               'From ${draft.senderName}',
               style: TextStyle(
-                color: theme.secondaryTextColor,
+                color: theme.textColor.withValues(alpha: 0.85),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -478,7 +478,7 @@ class _RequestPlayerState extends State<RequestPlayer> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             decoration: BoxDecoration(
-              color: theme.surfaceColor.withValues(alpha: 0.65),
+              color: theme.surfaceColor.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: theme.secondaryTextColor.withValues(alpha: 0.25),
@@ -488,7 +488,7 @@ class _RequestPlayerState extends State<RequestPlayer> {
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: theme.secondaryTextColor,
+                color: theme.textColor,
                 fontSize: 16,
                 height: 1.45,
               ),
@@ -502,7 +502,7 @@ class _RequestPlayerState extends State<RequestPlayer> {
                   : 'The No button dodged $totalDodges times before this ending.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: theme.secondaryTextColor,
+                color: theme.textColor.withValues(alpha: 0.85),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
