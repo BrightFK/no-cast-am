@@ -1,14 +1,15 @@
 <div align="center">
 
-# 🎭 NoCastAm
+# NoCastAm
 
 ### Ask the question. Program the escape.
 
-A comedy web app where the rejection button dodges, runs, and talks back, exactly how you scripted it.
+NoCastAm is a comedy web application for asking people for things they would normally refuse. The creator writes the request, designs the screen, and scripts exactly how the rejection button dodges, escapes, and talks back. Publishing produces a single shareable link. The recipient opens it and goes straight into the trap.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-no--cast--am.pages.dev-7C3AED?style=for-the-badge)](https://no-cast-am.pages.dev)
 [![Flutter Web](https://img.shields.io/badge/Flutter-Web-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com)
+[![【entity-GitHub¦canonical_name=GitHub】 Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/BrightFK/no-cast-am/actions)
 
 **No account. No sign up. One link, straight into the trap.**
 
@@ -16,42 +17,70 @@ A comedy web app where the rejection button dodges, runs, and talks back, exactl
 
 ---
 
-## 🎯 How it works
+## Screenshots
 
-1. **Write the ask** - Type your request, add a small supporting line, and set the two button labels.
-2. **Program the dodge** - Choose how many times the rejection button escapes (1 to 8) and write the exact text it shows after every failed tap. It follows a pre-planned route, never lands close to its last position, and moves farther as the tries increase.
-3. **Style the look** - Pick colors for both buttons and the text, with a solid or gradient background. The live phone preview shows exactly what they will see.
-4. **Cast am** - Publish and get a short link like `no-cast-am.pages.dev/r/x7k9p2`. Send it on WhatsApp or anywhere else.
-5. **Watch them chase it** - Every tap makes the button jump away with your next programmed line. The final tap shows your rejection screen. The other button shows your acceptance screen.
+![NoCastAm landing page](docs/screenshots/landing.png)
 
-## ✨ Features
+| Studio | The trap |
+| :---: | :---: |
+| ![NoCastAm studio with live preview](docs/screenshots/studio.png) | ![Recipient ask screen with dodging button](docs/screenshots/player.png) |
 
-- 🎭 **Two-button trap** - One honest button, one programmed escape artist
-- 🏃 **Scripted dodges** - You control the dodge count and the text for every step
-- 🗂️ **20 ready-made templates** - Asking a girl out, impossible requests, parents, elder siblings, family, campus life, and friends
-- 🎲 **Random template button** - No idea? Let the app pick a trap for you
-- 📱 **Live preview** - The studio preview is the real player, so what you see is what they get
-- 🔗 **Short publish links** - Clean links for sharing, with automatic long-link fallback so publishing never fails
-- 🚫 **No accounts** - Creators publish instantly, recipients just open the link
-- 📲 **Phone-first** - Built for the way links actually get shared
+| Yes ending | No ending |
+| :---: | :---: |
+| ![Yes locked in finishing screen](docs/screenshots/player_yes.png) | ![No finally caught finishing screen](docs/screenshots/player_no.png) |
 
-## 🛠️ Tech stack
+## Overview
 
-| Layer | Choice |
+Most "will you..." link generators give the recipient two buttons and make one of them run away. NoCastAm goes further: the escape is **programmed by the creator**. You decide how many times the rejection button dodges, where it runs, and the exact line it shows after every failed tap. The result feels personal, because every word of the chase was written for one specific person.
+
+## How it works
+
+1. **Write the ask.** Type the request, add a supporting line, and set both button labels.
+2. **Program the dodge.** Choose 1 to 8 escapes and script the text for every step. The button follows a pre-planned route, never lands close to its previous position, and moves farther as attempts increase.
+3. **Style the look.** Set colors for both buttons and the text, choose a solid or gradient background, and watch the live phone preview update in real time.
+4. **Publish.** One tap produces a short link such as `no-cast-am.pages.dev/r/x7k9p2`, ready for WhatsApp or anywhere else.
+5. **Watch them chase it.** Each tap on the rejection button triggers the next scripted dodge. The final tap reveals the rejection ending. The other button reveals the acceptance ending, complete with a count of how many times the button dodged.
+
+## Features
+
+- **Scripted dodge engine** with pre-planned routes, minimum-distance rules, and escalating escape distance
+- **Per-step dialogue** so the button argues back in the creator's own words
+- **20 ready-made templates** covering asking someone out, impossible requests, parents, elder siblings, family, campus life, and friends
+- **Random template picker** for creators who need inspiration
+- **Live preview** powered by the real recipient player, so what you design is exactly what they experience
+- **Designed finishing screens** for both endings, with automatic text contrast for every color theme
+- **Short publish links** backed by Cloudflare KV, with an automatic encoded-link fallback so publishing never fails
+- **Zero accounts** for creators and recipients alike
+- **Phone-first responsive layout** built for how links are actually shared
+
+## Architecture
+
+The entire request (copy, colors, dodge script, endings) is encoded into the link itself. There is no user database, no session, and nothing personal to leak.
+
+```text
+Publish   POST /api/create     Stores the encoded request in Workers KV
+                               under a 6-character code
+Share     /r/x7k9p2            Short link sent to the recipient
+Open      GET /r/x7k9p2        Redirects to the encoded request,
+                               rendered by the Flutter web player
+Fallback  /#/r?d=<encoded>     Full encoded link, works with no server
+```
+
+If the short-link service is unreachable, the client silently falls back to the full encoded link. Publishing therefore has no single point of failure.
+
+## Tech stack
+
+| Layer | Technology |
 | --- | --- |
-| App | Flutter Web (Dart) |
+| Client | Flutter Web (Dart) |
 | Hosting | Cloudflare Pages |
-| Short links | Cloudflare Pages Functions + Workers KV |
-| Deployment | GitHub Actions on every push to `main` |
-| Auth / database | None, by design |
+| Edge functions | Cloudflare Pages Functions |
+| Short-link storage | Cloudflare Workers KV |
+| CI/CD | GitHub Actions, deploy on push to `main` |
+| Authentication | None, by design |
+| Database | None, by design |
 
-## 🔗 How publishing works
-
-The whole request (words, colors, dodge script) is encoded into the link itself, so there is no user database to protect or leak.
-
-Publish sends the encoded request to `POST /api/create`, which stores it in KV under a 6-character code and returns a short link. Opening `/r/x7k9p2` redirects to the encoded request. If the short-link service is ever unreachable, the app automatically falls back to the full encoded link, which works with no server at all.
-
-## 💻 Run it locally
+## Getting started
 
 ```bash
 git clone https://github.com/BrightFK/no-cast-am.git
@@ -60,38 +89,50 @@ flutter pub get
 flutter run -d chrome
 ```
 
-> Short links need the Cloudflare Functions in `functions/`, so they only work on the deployed site. Locally, publishing uses the long-link fallback.
+> Short links depend on the Cloudflare Functions in `functions/`, so they are available on the deployed site. Locally, publishing uses the encoded-link fallback.
 
-## 🚀 Deploy your own
+## Deployment
 
-1. Fork this repo.
+The repository deploys itself. Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the Flutter web app, creates the Cloudflare Pages project if it does not exist, and deploys it.
+
+To deploy your own instance:
+
+1. Fork this repository.
 2. Create a Cloudflare KV namespace and bind it to your Pages project as `LINKS`.
-3. Add two GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Push to `main`. The workflow in `.【entity-github¦canonical_name=GitHub】/workflows/deploy.yml` builds the app, creates the Pages project if needed, and deploys it.
+3. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets.
+4. Push to `main`.
 
-## 📁 Project structure
+## Project structure
 
-- `lib/app/` - App shell, routing, theme
-- `lib/core/` - Shared constants
-- `lib/features/home/` - Landing page and templates
-- `lib/features/studio/` - Ask builder: models, studio screen, live player
-- `lib/features/publish/` - Link encoding, recipient page
-- `lib/services/` - Shared services
-- `functions/api/create.js` - Creates a short link in KV
-- `functions/r/[code].js` - Resolves a short link to the request
+```text
+lib/
+  app/            Application shell, routing, theme
+  core/           Shared constants
+  features/
+    home/         Landing page and template gallery
+    studio/       Ask builder, models, live recipient player
+    publish/      Link encoding and recipient page
+  services/       Shared services
+functions/
+  api/create.js   Creates a short link in KV
+  r/[code].js     Resolves a short link to its request
+docs/
+  screenshots/    README screenshots
+```
 
-## 🗺️ Roadmap
+## Roadmap
 
-- [ ] Private results page per link: accepted or rejected, time, dodge count
-- [ ] More template packs
-- [ ] Share card image for WhatsApp previews
+- [ ] Private results page per link: outcome, time, and dodge count
+- [ ] Additional template packs
+- [ ] Social share card for link previews
+- [ ] Sound effects for dodges and endings
 
----
+## Author
+
+Built by [BrightFK](https://github.com/BrightFK).
 
 <div align="center">
 
-Built by [BrightFK](https://github.com/BrightFK)
-
-**Cast am. No cast am. Either way, somebody is laughing.** 😂
+**Cast am. No cast am. Either way, somebody is laughing.**
 
 </div>
