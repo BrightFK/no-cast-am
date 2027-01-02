@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+
 import '../models/request_draft.dart';
 import '../models/request_theme.dart';
 
@@ -160,7 +162,7 @@ class _RequestPlayerState extends State<RequestPlayer> {
                     duration: const Duration(milliseconds: 280),
                     child: selected == null
                         ? _askScreen(draft, theme)
-                        : _reactionScreen(theme, selected!),
+                        : _reactionScreen(draft, theme, selected!),
                   ),
                 ),
               ),
@@ -359,50 +361,190 @@ class _RequestPlayerState extends State<RequestPlayer> {
     );
   }
 
-  Widget _reactionScreen(RequestTheme theme, RequestChoice choice) {
-    return Column(
+  Widget _reactionScreen(
+    RequestDraft draft,
+    RequestTheme theme,
+    RequestChoice choice,
+  ) {
+    final isYes =
+        draft.choices.isNotEmpty && draft.choices.first.id == choice.id;
+    final totalDodges = dodgeCounts.values.fold<int>(0, (a, b) => a + b);
+    final title = choice.reactionTitle.isEmpty
+        ? choice.label
+        : choice.reactionTitle;
+    final message = choice.reactionMessage.isNotEmpty
+        ? choice.reactionMessage
+        : isYes
+        ? 'Decision locked. No take-backs.'
+        : 'You chased it down. Respect.';
+    final badgeText = isYes ? 'YES LOCKED IN' : 'NO FINALLY CAUGHT';
+    final icon = isYes
+        ? Icons.celebration_rounded
+        : Icons.theater_comedy_rounded;
+
+    return TweenAnimationBuilder<double>(
       key: ValueKey('reaction-${choice.id}'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.theater_comedy_rounded, color: theme.accentColor, size: 56),
-        const SizedBox(height: 20),
-        Text(
-          choice.reactionTitle.isEmpty ? choice.label : choice.reactionTitle,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: theme.textColor,
-            fontSize: 28,
-            height: 1.15,
-            fontWeight: FontWeight.w900,
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value.clamp(0.0, 1.0),
+          child: Transform.scale(scale: 0.85 + (0.15 * value), child: child),
+        );
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: theme.accentColor,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              badgeText,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.6,
+              ),
+            ),
           ),
-        ),
-        if (choice.reactionMessage.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 26),
+          SizedBox(
+            width: 160,
+            height: 160,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  top: 6,
+                  left: 18,
+                  child: _dot(theme.accentColor, 12),
+                ),
+                Positioned(
+                  top: 18,
+                  right: 12,
+                  child: _dot(theme.secondaryTextColor, 9),
+                ),
+                Positioned(
+                  bottom: 14,
+                  left: 8,
+                  child: _dot(theme.secondaryTextColor, 8),
+                ),
+                Positioned(
+                  bottom: 4,
+                  right: 24,
+                  child: _dot(theme.accentColor, 11),
+                ),
+                Container(
+                  width: 116,
+                  height: 116,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.surfaceColor.withValues(alpha: 0.75),
+                    border: Border.all(
+                      color: theme.accentColor.withValues(alpha: 0.55),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.accentColor.withValues(alpha: 0.35),
+                        blurRadius: 34,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, color: theme.accentColor, size: 58),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
           Text(
-            choice.reactionMessage,
+            title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: theme.secondaryTextColor,
-              fontSize: 16,
-              height: 1.4,
+              color: theme.textColor,
+              fontSize: 34,
+              height: 1.12,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: BoxDecoration(
+              color: theme.surfaceColor.withValues(alpha: 0.65),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: theme.secondaryTextColor.withValues(alpha: 0.25),
+              ),
+            ),
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: theme.secondaryTextColor,
+                fontSize: 16,
+                height: 1.45,
+              ),
+            ),
+          ),
+          if (totalDodges > 0) ...[
+            const SizedBox(height: 16),
+            Text(
+              totalDodges == 1
+                  ? 'The No button dodged 1 time before this ending.'
+                  : 'The No button dodged $totalDodges times before this ending.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: theme.secondaryTextColor,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: 28),
+          ElevatedButton.icon(
+            onPressed: () => setState(() {
+              selected = null;
+              dodgeCounts.clear();
+              lastDodgeId = null;
+              _dodgeRoute = [];
+            }),
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: const Text('Play again'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.accentColor,
+              foregroundColor: Colors.white,
+              elevation: 6,
+              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+              textStyle: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(999),
+              ),
             ),
           ),
         ],
-        const SizedBox(height: 28),
-        TextButton.icon(
-          onPressed: () => setState(() {
-            selected = null;
-            dodgeCounts.clear();
-            lastDodgeId = null;
-            _dodgeRoute = [];
-          }),
-          icon: Icon(Icons.arrow_back_rounded, color: theme.secondaryTextColor),
-          label: Text(
-            'Back',
-            style: TextStyle(color: theme.secondaryTextColor),
-          ),
-        ),
-      ],
+      ),
+    );
+  }
+
+  Widget _dot(Color color, double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.75),
+      ),
     );
   }
 }
