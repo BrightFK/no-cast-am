@@ -82,7 +82,6 @@ flutter run -d chrome
 
 ## 🗺️ Roadmap
 
-- [ ] Yes-screen screenshot sent back to the author, with a fair notice on the ask screen
 - [ ] Private results page per link: accepted or rejected, time, dodge count
 - [ ] More template packs
 - [ ] Share card image for WhatsApp previews
